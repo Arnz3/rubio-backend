@@ -1,0 +1,109 @@
+# Contract
+- id: API-C-01
+  title: "Search zonder toestemming"
+  priority: must
+  steps: "event published, POST /public/events/{slug}/search met selfie, zonder sessie"
+  expect: "403, detail.code == CONSENT_REQUIRED"
+- id: API-C-02
+  title: "Search na intrekken toestemming"
+  priority: must
+  steps: "consent geven, consent/revoke, search"
+  expect: "403 CONSENT_REQUIRED"
+- id: API-C-03
+  title: "Foutcodes selfie"
+  priority: must
+  steps: "fake engine geeft NO_FACE_FOUND / MULTIPLE_FACES / FACE_TOO_SMALL"
+  expect: "422 met exact die code"
+- id: API-C-04
+  title: "Draft-event is onzichtbaar"
+  priority: must
+  steps: "GET /public/events/{slug} voor status draft"
+  expect: "404"
+- id: API-C-05
+  title: "Oude toestemmingsversie"
+  priority: must
+  steps: "event.consent_version = 2027-02, POST consent met 2027-01"
+  expect: "409"
+- id: API-C-06
+  title: "Publish-checks"
+  priority: must
+  steps: "event zonder delete_after, POST /event/{id}/publish"
+  expect: "400 en lijst met ontbrekende items bevat delete_after"
+# Autorisatie
+- id: API-AUTH-01
+  title: "Organisator B ziet event van A niet"
+  priority: must
+  steps: "user A maakt event, user B doet GET/PUT/DELETE /event/{id}"
+  expect: "404 op alle drie"
+- id: API-AUTH-02
+  title: "Geen token"
+  priority: must
+  expect: "401 op elke organisator-route (geparametriseerd over alle routes uit de OpenAPI)"
+# Isolatie en correctheid search
+- id: API-S-01
+  title: "Zoeken blijft binnen één event"
+  priority: must
+  steps: "persoon X staat in event 1 en 2, zoek in event 1"
+  expect: "alleen picture_ids van event 1"
+- id: API-S-02
+  title: "Verborgen foto's komen niet terug"
+  priority: must
+  steps: "foto met X op hidden=true zetten, zoeken"
+  expect: "foto niet in matches"
+- id: API-S-03
+  title: "Eén resultaat per foto"
+  priority: must
+  steps: "foto waarop X twee keer gedetecteerd is"
+  expect: "picture_id één keer, met de hoogste score"
+- id: API-S-04
+  title: "Sortering en confidence"
+  priority: should
+  expect: "matches aflopend op score; high vóór medium; niets onder T_low"
+- id: API-S-05
+  title: "Download alleen met geldige search_id"
+  priority: must
+  steps: "GET /public/pictures/{id}/download met search_id waarin die foto niet zat"
+  expect: "404"
+# Privacy
+- id: API-PRIV-01
+  title: "Selfie wordt nergens bewaard"
+  priority: must
+  steps: "tel rijen in alle tabellen + bestanden in storage, voer 5 searches uit, tel opnieuw"
+  expect: "enkel visitor_sessions/consents veranderd; geen nieuwe bestanden; geen nieuwe faces"
+- id: API-PRIV-02
+  title: "Geen selfie in logs"
+  priority: must
+  steps: "logging DEBUG, search uitvoeren, caplog inspecteren"
+  expect: "geen bytes/base64/bestandsnaam van de selfie, geen vector"
+- id: API-PRIV-03
+  title: "Resultaat-cache verloopt"
+  priority: should
+  steps: "search, tijd +61 min (freezegun/fakeredis)"
+  expect: "GET /public/search/{id} → 404"
+- id: API-PRIV-04
+  title: "Bewaartermijn wist alles"
+  priority: must
+  steps: "event met delete_after in het verleden, opkuis-taak draaien"
+  expect: "0 faces, 0 pictures, 0 storage-objecten voor dat event; status archived"
+# Upload
+- id: API-UP-01
+  title: "Batch-upload met gemengde input"
+  priority: must
+  steps: "upload 3 jpg, 1 dubbele jpg, 1 pdf, 1 bestand van 30 MB"
+  expect: "accepted 3, skipped 1 DUPLICATE, rejected 2 (UNSUPPORTED_TYPE, TOO_LARGE)"
+- id: API-UP-02
+  title: "Upload van vervalste extensie"
+  priority: must
+  steps: "tekstbestand hernoemd naar .jpg"
+  expect: "rejected UNSUPPORTED_TYPE"
+# Robuustheid
+- id: API-R-01
+  title: "Rate limit"
+  priority: should
+  steps: "11 searches binnen 10 min vanaf zelfde IP"
+  expect: "11e geeft 429"
+- id: API-PERF-01
+  title: "Search-latency"
+  priority: should
+  setup: "event met 50.000 faces (synthetische vectoren), echte Postgres"
+  expect: "p95 < 800 ms server-side (excl. upload)"
