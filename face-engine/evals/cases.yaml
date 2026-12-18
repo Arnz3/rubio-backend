@@ -1,0 +1,87 @@
+# Eval-cases face-engine. priority: must = blokkeert release, should = opvolgen.
+- id: FE-Q-01
+  title: "Recall voor gewone eventfoto's"
+  priority: must
+  setup: "alle personen in labels.csv, eerste selfie per persoon"
+  measure: "gemiddelde recall@event (high + medium)"
+  pass: ">= 0.90"
+- id: FE-Q-02
+  title: "Precisie van \"Dit ben jij\" (high)"
+  priority: must
+  measure: "precision@high over alle personen"
+  pass: ">= 0.97"
+- id: FE-Q-03
+  title: "Precisie van \"Misschien jij\" (medium)"
+  priority: should
+  measure: "precision@medium"
+  pass: ">= 0.70"
+- id: FE-Q-04
+  title: "Moeilijke omstandigheden (donker, opzij, zonnebril op eventfoto)"
+  priority: should
+  setup: "subset event/ met tag hard in labels.csv"
+  measure: "recall@event"
+  pass: ">= 0.70"
+- id: FE-Q-05
+  title: "Stabiel over selfies van dezelfde persoon"
+  priority: should
+  measure: "verschil in recall tussen selfie_1 en selfie_2 van dezelfde persoon"
+  pass: "<= 0.10 gemiddeld"
+- id: FE-SC-01
+  title: "Geen gezicht"
+  priority: must
+  input: "edge/no_face.jpg"
+  expect: "NO_FACE_FOUND"
+- id: FE-SC-02
+  title: "Twee gezichten"
+  priority: must
+  input: "edge/two_faces.jpg"
+  expect: "MULTIPLE_FACES"
+- id: FE-SC-03
+  title: "Klein gezicht"
+  priority: must
+  input: "edge/tiny_face.jpg"
+  expect: "FACE_TOO_SMALL"
+- id: FE-SC-04
+  title: "Kapot bestand"
+  priority: must
+  input: "edge/corrupt.jpg"
+  expect: "IMAGE_UNREADABLE"
+- id: FE-SC-05
+  title: "EXIF-rotatie"
+  priority: must
+  input: "edge/rotated_exif.jpg"
+  expect: "ok, en bbox valt binnen de gedraaide afbeelding"
+- id: FE-SC-06
+  title: "Persoon op de achtergrond negeren"
+  priority: should
+  input: "edge/selfie_with_background_person.jpg"
+  expect: "ok"
+- id: FE-EMB-01
+  title: "Embeddings zijn genormaliseerd"
+  priority: must
+  measure: "abs(norm(embedding) - 1) voor 100 gezichten"
+  pass: "< 1e-3"
+- id: FE-EMB-02
+  title: "Deterministisch"
+  priority: must
+  measure: "zelfde afbeelding 2x → cosine(e1, e2)"
+  pass: "> 0.9999"
+- id: FE-PERF-01
+  title: "Snelheid selfie-check (CPU, Mac M-serie of 4 vCPU)"
+  priority: should
+  measure: "p95 check_selfie op 1280 px jpeg"
+  pass: "< 400 ms"
+- id: FE-PERF-02
+  title: "Snelheid verwerking eventfoto"
+  priority: should
+  measure: "p95 detect op 6000x4000 jpeg"
+  pass: "< 1500 ms CPU"
+- id: FE-PRIV-01
+  title: "Niets van de selfie in logs"
+  priority: must
+  setup: "logging op DEBUG, 20 selfie-checks"
+  pass: "logs bevatten geen bestandsnaam, geen base64, geen float-reeksen langer dan 8 getallen"
+- id: FE-PRIV-02
+  title: "Geen attributen"
+  priority: must
+  pass: "Face en SelfieCheck bevatten geen velden voor leeftijd, geslacht of emotie"
