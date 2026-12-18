@@ -1,0 +1,43 @@
+- id: INF-01
+  title: "Lokaal opstarten"
+  priority: must
+  steps: "schone machine, docker compose up"
+  expect: "alle healthchecks groen binnen 3 min; /api/health 200"
+- id: INF-02
+  title: "HTTPS"
+  priority: must
+  expect: "SSL Labs A of beter; HTTP → HTTPS redirect; HSTS aan"
+- id: INF-03
+  title: "Restore-oefening"
+  priority: must
+  steps: "backup van gisteren terugzetten op een schone VM"
+  expect: "API werkt, aantallen events/pictures/faces kloppen; tijd genoteerd (doel < 1 u)"
+- id: INF-04
+  title: "Data in de EU"
+  priority: must
+  expect: "lijst van alle providers + regio's (VM, storage, backups, Sentry, Grafana) staat in docs, allemaal EU"
+- id: INF-05
+  title: "Bucket niet publiek"
+  priority: must
+  steps: "anonieme GET op een object zonder signature"
+  expect: "403"
+- id: INF-06
+  title: "Alarmen werken"
+  priority: must
+  steps: "worker stoppen en 600 taken in de queue zetten"
+  expect: "alarm binnen 15 min"
+- id: INF-07
+  title: "Backups verlopen"
+  priority: should
+  expect: "geen backup ouder dan 30 dagen aanwezig"
+- id: INF-LOAD-01
+  title: "Piek na het event"
+  priority: must
+  setup: "Locust, event met 2.000 foto's / 7.000 gezichten"
+  steps: "200 gelijktijdige bezoekers doen de volledige flow"
+  expect: "search p95 < 2 s, 0% 5xx, geen geheugenfouten"
+- id: INF-LOAD-02
+  title: "Upload-piek"
+  priority: should
+  steps: "3 organisatoren uploaden tegelijk elk 1.000 foto's"
+  expect: "API blijft < 500 ms p95 voor andere requests; verwerkingstijd genoteerd"

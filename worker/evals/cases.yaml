@@ -1,0 +1,50 @@
+- id: WK-01
+  title: "Normale verwerking"
+  priority: must
+  steps: "foto met 3 gezichten uploaden, process_picture"
+  expect: "status done, face_count 3, 3 faces met event_id gezet, thumbnail in storage"
+- id: WK-02
+  title: "Idempotent"
+  priority: must
+  steps: "process_picture 2x op dezelfde foto"
+  expect: "nog steeds 3 faces (geen dubbels)"
+- id: WK-03
+  title: "Kapotte foto blokkeert batch niet"
+  priority: must
+  steps: "batch van 10 waarvan 1 corrupt"
+  expect: "9 done, 1 failed met error, geen exception naar buiten"
+- id: WK-04
+  title: "Retries"
+  priority: must
+  steps: "storage gooit 2x een tijdelijke fout, daarna ok"
+  expect: "uiteindelijk done, 3 pogingen gelogd"
+- id: WK-05
+  title: "Definitief falen"
+  priority: must
+  steps: "storage faalt altijd"
+  expect: "na 3 pogingen status failed; nooit blijven hangen op processing"
+- id: WK-06
+  title: "EXIF-rotatie in thumbnail"
+  priority: should
+  steps: "staande foto met EXIF orientation 6"
+  expect: "thumbnail is staand, bbox's passen in de gedraaide afmetingen"
+- id: WK-07
+  title: "Bewaartermijn"
+  priority: must
+  steps: "event A delete_after gisteren, event B volgende maand, cleanup_retention"
+  expect: "A volledig gewist (faces, pictures, objecten), status archived; B onaangetast"
+- id: WK-08
+  title: "Zoeken sluiten"
+  priority: must
+  steps: "search_open_until 1 min geleden, close_search"
+  expect: "status closed; public search geeft gesloten-melding"
+- id: WK-09
+  title: "Geen gezichten bewaard van verwijderde foto"
+  priority: must
+  steps: "foto verwijderen terwijl taak in queue zit, daarna taak draaien"
+  expect: "taak stopt netjes, geen faces aangemaakt"
+- id: WK-PERF-01
+  title: "Doorvoer"
+  priority: should
+  setup: "echte face-engine, 200 eventfoto's 24 MP, 1 worker CPU"
+  expect: "genoteerd in rapport (foto's/minuut); doel >= 30/min op 4 vCPU"
