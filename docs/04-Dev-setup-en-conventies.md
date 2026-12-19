@@ -12,7 +12,7 @@ related: "[[README]] [[03-Taken-per-stap]]"
 git clone git@github.com:Arnz3/rubio-backend.git && cd rubio-backend
 cp .env.example .env            # nog aan te maken, zie hieronder
 docker compose up -d postgres   # (later ook: minio, redis)
-uv sync
+uv sync --all-packages          # één uv-workspace: API + face-engine + worker
 uv run alembic upgrade head
 uv run fastapi dev src/rubio_api/main.py   # → http://localhost:8000/api/docs
 uv run pytest

@@ -6,7 +6,6 @@ import dataclasses
 
 import numpy as np
 import pytest
-
 from face_engine import Face, SelfieCheck, SelfieStatus, Settings
 from face_engine.quality import confidence, judge_selfie
 

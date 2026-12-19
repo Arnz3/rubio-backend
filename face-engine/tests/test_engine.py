@@ -7,7 +7,6 @@ import re
 
 import numpy as np
 import pytest
-
 from face_engine import FaceEngine, ImageUnreadableError, SelfieStatus
 
 pytestmark = pytest.mark.model

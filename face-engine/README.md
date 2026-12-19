@@ -5,13 +5,15 @@ Wordt in-process gebruikt door `rubio-backend` (search) en `worker` (verwerking)
 
 ## Installeren
 
+Lid van de uv-workspace in de root van de repo (één `uv.lock`, één `.venv`):
+
 ```bash
-cd face-engine
-uv sync                       # Python 3.12, deps + dev-deps
-uv run pytest                 # unit tests (downloadt het model bij de eerste run, ~280 MB)
+uv sync --all-packages                 # in de repo-root
+uv run pytest face-engine/tests        # unit tests (downloadt het model bij de eerste run, ~280 MB)
 ```
 
-In een ander onderdeel: `uv add --editable ../face-engine` (of `./face-engine` vanuit de backend-root).
+Andere onderdelen gebruiken hem via `rubio-face-engine = { workspace = true }`. Een dependency toevoegen:
+`uv add --package rubio-face-engine <pakket>`.
 
 Het model wordt gezocht in `$FACE_MODEL_DIR/<model>/` (standaard `~/.insightface/models/buffalo_l/`, dezelfde
 map als het `insightface`-pakket, dus een bestaande PoC-download wordt hergebruikt). Ontbreekt het, dan

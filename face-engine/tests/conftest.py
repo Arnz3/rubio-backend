@@ -9,10 +9,9 @@ import io
 
 import numpy as np
 import pytest
+from face_engine import FaceEngine
 from PIL import Image
 from skimage import data
-
-from face_engine import FaceEngine
 
 
 def jpeg(img: Image.Image, **kw: object) -> bytes:

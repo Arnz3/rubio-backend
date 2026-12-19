@@ -2,10 +2,9 @@ from __future__ import annotations
 
 import numpy as np
 import pytest
-from PIL import Image
-
 from face_engine.imageio import ImageUnreadableError, decode
 from face_engine.models import ARCFACE_DST, similarity_transform
+from PIL import Image
 
 from .conftest import jpeg
 

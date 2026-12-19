@@ -1,0 +1,23 @@
+[project]
+name = "rubio-worker"
+version = "0.1.0"
+description = "Achtergrondverwerking voor Rubio: foto → thumbnail + gezichten, opkuis bewaartermijn"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "rubio-api",
+    "rubio-face-engine",
+    "celery[redis]>=5.4",
+    "pillow>=11.0",
+]
+
+[tool.uv.sources]
+rubio-api = { workspace = true }
+rubio-face-engine = { workspace = true }
+
+[build-system]
+requires = ["uv_build>=0.12.1,<0.13.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "rubio_worker"
