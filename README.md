@@ -23,10 +23,18 @@ De repo is één [uv-workspace](https://docs.astral.sh/uv/concepts/projects/work
 `face-engine/` en `worker/` delen één `uv.lock` en één `.venv`. Ruff- en pytest-config staan in de root-`pyproject.toml`.
 
 ```bash
+cp .env.example .env
+docker compose up -d        # Postgres 16 met pgvector
 uv sync --all-packages      # alles installeren (zonder --all-packages enkel de API + face-engine)
+uv run pre-commit install   # ruff check + format bij elke commit
+uv run alembic upgrade head
 uv run pytest               # tests van API, face-engine en worker
-uv run ruff check .         # lint
+uv run ruff check . && uv run ruff format --check .   # lint
 ```
+
+De API-tests draaien tegen een aparte database (`<POSTGRES_DB>_test`, of `TEST_POSTGRES_DB`) die vanzelf
+wordt aangemaakt en gemigreerd; elke test rolt zijn transactie terug. De fixtures staan in de root-`conftest.py`.
+GitHub Actions (`.github/workflows/ci.yml`) draait bij elke PR lint, migraties (upgrade/downgrade) en tests.
 
 Een dependency toevoegen aan één onderdeel: `uv add --package rubio-face-engine <pakket>` (of `rubio-worker`);
 zonder `--package` gaat ze naar de API.

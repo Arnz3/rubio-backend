@@ -16,3 +16,11 @@ def test_endpoints_are_sync(client):
         r.path for r in app.routes if isinstance(r, APIRoute) and inspect.iscoroutinefunction(r.endpoint)
     ]
     assert async_routes == []
+
+
+def test_pgvector_available(db):
+    """Taak 0.7: de Postgres-image (pgvector/pgvector:pg16) kan de vector-extensie aanmaken."""
+    from sqlalchemy import text
+
+    db.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
+    assert db.scalar(text("SELECT extname FROM pg_extension WHERE extname = 'vector'")) == "vector"

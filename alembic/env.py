@@ -1,6 +1,7 @@
 import os
 from logging.config import fileConfig
 
+from alembic import context
 from dotenv import load_dotenv
 from sqlalchemy import engine_from_config, pool
 
@@ -8,7 +9,6 @@ from sqlalchemy import engine_from_config, pool
 # (zonder deze import ziet autogenerate geen tabellen en blijven upgrade/
 # downgrade leeg).
 import rubio_api.models  # noqa: F401,E402
-from alembic import context
 from rubio_api.database import Base
 
 load_dotenv()

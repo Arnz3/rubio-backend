@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: rubio
+          POSTGRES_PASSWORD: rubio
+          POSTGRES_DB: rubio
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U rubio"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      POSTGRES_USER: rubio
+      POSTGRES_PASSWORD: rubio
+      POSTGRES_DB: rubio
+      DATABASE_HOST: localhost
+      DATABASE_PORT: "5432"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Install
+        run: uv sync --all-packages --locked
+
+      - name: Lint
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+
+      # Face-model (buffalo_l, ~180 MB) cachen zodat de face-engine-tests niet elke run downloaden.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.insightface
+          key: insightface-buffalo_l-v1
+
+      - name: Migraties (upgrade, downgrade, upgrade)
+        run: |
+          uv run alembic upgrade head
+          uv run alembic downgrade base
+          uv run alembic upgrade head
+          uv run alembic check
+
+      - name: Tests
+        run: uv run pytest

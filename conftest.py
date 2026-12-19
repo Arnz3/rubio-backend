@@ -1,4 +1,8 @@
-"""Test-setup voor de API.
+"""Gedeelde test-setup voor de API (en straks de worker).
+
+Staat in de repo-root i.p.v. in `tests/`: `face-engine/tests` is ook een package `tests` met een
+conftest, en twee keer `tests.conftest` botst in pytest. Fixtures hier zijn beschikbaar voor alle
+testmappen van de workspace; ze maken pas verbinding met de database als een test ze gebruikt.
 
 - Aparte testdatabase: ``TEST_POSTGRES_DB`` of standaard ``<POSTGRES_DB>_test``. Wordt aangemaakt als ze
   nog niet bestaat en bij elke testrun met ``alembic upgrade head`` op het laatste schema gezet.
@@ -32,18 +36,18 @@ TEST_DB = os.environ.get("TEST_POSTGRES_DB") or f"{os.environ['POSTGRES_DB']}_te
 # Zowel de app (Settings) als alembic/env.py lezen POSTGRES_DB → beide wijzen nu naar de testdatabase.
 os.environ["POSTGRES_DB"] = TEST_DB
 
+from alembic import command  # noqa: E402
 from alembic.config import Config  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 from sqlalchemy import create_engine, text  # noqa: E402
 from sqlalchemy.engine import Engine, make_url  # noqa: E402
 from sqlalchemy.orm import Session  # noqa: E402
 
-from alembic import command  # noqa: E402
 from rubio_api.config import settings  # noqa: E402
 from rubio_api.database import get_session  # noqa: E402
 from rubio_api.main import app  # noqa: E402
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parent
 
 
 def _ensure_database(url: str) -> None:
