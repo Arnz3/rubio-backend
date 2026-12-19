@@ -1,5 +1,14 @@
 # Claude Code — rubio-backend
 
+## Repo-indeling (één uv-workspace)
+- Root = de API (`src/rubio_api`, `alembic/`). Deze file geldt voor de hele repo; de regels hieronder gaan over de API.
+- `face-engine/`, `worker/` en `infra/` hebben elk een eigen `CLAUDE.md` met extra regels. Werk je in zo'n map, volg die dan ook (bij conflict wint de file in de map).
+- `docs/` = gedeelde specs (ook de Obsidian-vault van Arno, via symlink). Wijzig ze enkel als de taak dat vraagt.
+- Installeren: `uv sync --all-packages`. Dependency toevoegen: `uv add --package <rubio-api|rubio-face-engine|rubio-worker> <pakket>`.
+- Lint: `uv run ruff check . && uv run ruff format --check .` (config in de root-`pyproject.toml`).
+
+## API
+
 Lees `DESIGN.md`, `SCOPE.md` en de relevante delen van `docs/02-API-spec.md`, `docs/01-Datamodel.md` en `docs/03-Taken-per-stap.md` voor je begint.
 
 Regels:
