@@ -3,13 +3,12 @@ from collections.abc import Sequence
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from rubio_api.models.picture import Picture
 from rubio_api.api.v1.schemas.picture import PictureCreate, PictureUpdate
+from rubio_api.models.picture import Picture
+
 
 def list_pictures(session: Session) -> Sequence[Picture]:
-    return session.scalars(
-        select(Picture)
-    ).all()
+    return session.scalars(select(Picture)).all()
 
 
 def create_picture(session: Session, payload: PictureCreate) -> Picture:
@@ -23,9 +22,7 @@ def create_picture(session: Session, payload: PictureCreate) -> Picture:
 
 
 def get_pic_by_id(session: Session, pic_id: int) -> Picture | None:
-    return session.scalar(
-        select(Picture).where(Picture.id == pic_id)
-    )
+    return session.scalar(select(Picture).where(Picture.id == pic_id))
 
 
 def update_pic(session: Session, pic: Picture, payload: PictureUpdate) -> Picture:

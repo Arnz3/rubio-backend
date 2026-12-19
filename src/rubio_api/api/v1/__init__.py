@@ -1,10 +1,6 @@
 from fastapi import APIRouter
 
-from rubio_api.api.v1.routers import organization
-from rubio_api.api.v1.routers import event
-from rubio_api.api.v1.routers import user
-from rubio_api.api.v1.routers import album
-from rubio_api.api.v1.routers import picture
+from rubio_api.api.v1.routers import album, event, organization, picture, user
 
 router = APIRouter()
 

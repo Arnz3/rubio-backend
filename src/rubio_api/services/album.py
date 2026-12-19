@@ -3,13 +3,12 @@ from collections.abc import Sequence
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from rubio_api.models.album import Album
 from rubio_api.api.v1.schemas.album import AlbumCreate, AlbumUpdate
+from rubio_api.models.album import Album
+
 
 def list_albums(session: Session) -> Sequence[Album]:
-    return session.scalars(
-        select(Album)
-    ).all()
+    return session.scalars(select(Album)).all()
 
 
 def create_album(session: Session, payload: AlbumCreate) -> Album:
@@ -21,12 +20,10 @@ def create_album(session: Session, payload: AlbumCreate) -> Album:
 
 
 def get_album_by_id(session: Session, album_id: int) -> Album | None:
-    return session.scalar(
-        select(Album).where(Album.id == album_id)
-    )
+    return session.scalar(select(Album).where(Album.id == album_id))
 
 
-def update_album(session: Session, payload: AlbumUpdate, album:Album) -> Album:
+def update_album(session: Session, payload: AlbumUpdate, album: Album) -> Album:
     for key, value in payload.model_dump(exclude_unset=True).items():
         setattr(album, key, value)
     session.commit()

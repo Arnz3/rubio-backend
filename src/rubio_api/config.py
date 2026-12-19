@@ -2,12 +2,12 @@
 Configuration for the API
 """
 
-from pydantic_settings import BaseSettings, SettingsConfigDict
 from pydantic import computed_field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
-
 
     APP_TITLE: str = "Rubio backend"
     API_VERSION: str = "0.1.0"
@@ -18,7 +18,6 @@ class Settings(BaseSettings):
     DATABASE_HOST: str
     DATABASE_PORT: int
 
-
     @computed_field
     def database_url(self) -> str:
         return (
@@ -27,8 +26,6 @@ class Settings(BaseSettings):
             + f"@{self.DATABASE_HOST}:{self.DATABASE_PORT}"
             + f"/{self.POSTGRES_DB}"
         )
-
-
 
 
 settings = Settings()
