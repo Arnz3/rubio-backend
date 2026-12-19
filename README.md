@@ -17,6 +17,20 @@ dashboard-web, mobile-app) staan in de aparte repo [`rubio-web`](https://github.
 
 Elke onderdeelmap (en de root voor de API) heeft `DESIGN.md`, `SCOPE.md`, `CLAUDE.md` en `evals/`.
 
+## Opzetten (één uv-workspace)
+
+De repo is één [uv-workspace](https://docs.astral.sh/uv/concepts/projects/workspaces/): de API (root),
+`face-engine/` en `worker/` delen één `uv.lock` en één `.venv`. Ruff- en pytest-config staan in de root-`pyproject.toml`.
+
+```bash
+uv sync --all-packages      # alles installeren (zonder --all-packages enkel de API + face-engine)
+uv run pytest               # tests van API, face-engine en worker
+uv run ruff check .         # lint
+```
+
+Een dependency toevoegen aan één onderdeel: `uv add --package rubio-face-engine <pakket>` (of `rubio-worker`);
+zonder `--package` gaat ze naar de API.
+
 ## Afhankelijkheden
 
 ```
@@ -27,8 +41,8 @@ rubio-web ──► rubio-api (HTTP, /api/v1) ─► Postgres + pgvector
                                       └──► object storage (MinIO/S3)
 ```
 
-- `face-engine` hangt van niets af. De API en `worker` gebruiken hem als lokale dependency
-  (`uv add --editable ./face-engine` vanuit de root, `../face-engine` vanuit `worker/`).
+- `face-engine` hangt van niets af. De API en `worker` gebruiken hem als workspace-dependency
+  (`rubio-face-engine = { workspace = true }` in `[tool.uv.sources]`).
 - `worker` gebruikt de modellen en services van de API (zelfde database), geen eigen kopie.
 
 ## Bouwvolgorde

@@ -1,7 +1,7 @@
 [project]
 name = "rubio-api"
 version = "0.1.0"
-description = "Add your description here"
+description = "Rubio API (FastAPI) — root van de uv-workspace met face-engine en worker"
 readme = "README.md"
 authors = [
     { name = "Arno Cuyvers", email = "cuyversarno@gmail.com" }
@@ -15,6 +15,7 @@ dependencies = [
     "fastapi[standard]>=0.141.1",
     "psycopg2-binary>=2.9.12",
     "pydantic-settings>=2.15.0",
+    "rubio-face-engine",
     "sqlalchemy>=2.0.52",
     "uvicorn[standard]>=0.52.3",
 ]
@@ -31,5 +32,27 @@ dev = [
     "httpx>=0.28.1",
     "pytest>=9.1.1",
     "pytest-asyncio>=1.4.0",
+    "pyyaml>=6.0",
     "ruff>=0.16.3",
+    "scikit-image>=0.24",
 ]
+
+# Eén uv-workspace: één uv.lock en één .venv voor de API (root), face-engine en worker.
+[tool.uv.workspace]
+members = ["face-engine", "worker"]
+
+[tool.uv.sources]
+rubio-face-engine = { workspace = true }
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "face-engine/tests", "worker/tests"]
+addopts = "--import-mode=importlib"
+markers = ["model: test heeft het echte face-model nodig (wordt gedownload bij eerste run)"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+extend-exclude = ["alembic/versions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]

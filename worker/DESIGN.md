@@ -23,7 +23,7 @@
 ## Structuur
 ```
 worker/
-  pyproject.toml   # deps: rubio-api (editable ..), rubio-face-engine (editable ../face-engine), celery[redis], pillow
+  pyproject.toml   # workspace-lid; deps: rubio-api, rubio-face-engine (beide `workspace = true`), celery[redis], pillow
   src/rubio_worker/
     app.py         # Celery app + beat schedule
     tasks.py       # dunne wrappers rond services

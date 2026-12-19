@@ -25,10 +25,9 @@ from pathlib import Path
 
 import numpy as np
 import yaml
-from PIL import Image
-
 from face_engine import Face, FaceEngine, SelfieCheck, SelfieStatus
 from face_engine.evaluation import EventIndex, Labels, images, selfies
+from PIL import Image
 
 DATA = Path(os.environ.get("FACE_EVAL_DATA", "~/rubio-evaldata")).expanduser()
 CASES = yaml.safe_load((Path(__file__).parent / "cases.yaml").read_text())

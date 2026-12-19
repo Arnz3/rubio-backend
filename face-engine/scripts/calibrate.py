@@ -22,7 +22,6 @@ from datetime import date
 from pathlib import Path
 
 import numpy as np
-
 from face_engine import FaceEngine
 from face_engine.evaluation import EventIndex, Labels, selfies
 
