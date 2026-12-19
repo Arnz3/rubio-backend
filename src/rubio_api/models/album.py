@@ -17,8 +17,10 @@ class Album(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str]
-    event_id: Mapped[int] = mapped_column(ForeignKey("events.id"))
+    event_id: Mapped[int] = mapped_column(ForeignKey("events.id", ondelete="CASCADE"))
 
     event: Mapped[Event] = relationship(back_populates="albums")
 
-    pictures: Mapped[list[Picture]] = relationship(back_populates="album", cascade="all, delete-orphan")
+    pictures: Mapped[list[Picture]] = relationship(
+        back_populates="album", cascade="all, delete-orphan", passive_deletes=True
+    )

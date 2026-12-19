@@ -26,4 +26,6 @@ class Organization(Base):
     owner: Mapped[User] = relationship(back_populates="owned_organizations")
 
     # one-to-many: events of organisation
-    events: Mapped[list[Event]] = relationship(back_populates="organizer", cascade="all, delete-orphan")
+    events: Mapped[list[Event]] = relationship(
+        back_populates="organizer", cascade="all, delete-orphan", passive_deletes=True
+    )

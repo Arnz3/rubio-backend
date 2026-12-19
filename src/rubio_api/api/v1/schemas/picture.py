@@ -7,7 +7,7 @@ class PictureRead(BaseModel):
     id: int
     album_id: int
     full_url: str
-    thumb_url: str
+    thumb_url: str | None = None
 
 
 class PictureCreate(BaseModel):

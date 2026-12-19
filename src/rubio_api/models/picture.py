@@ -15,7 +15,7 @@ class Picture(Base):
     __tablename__ = "pictures"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    album_id: Mapped[int] = mapped_column(ForeignKey("albums.id"))
+    album_id: Mapped[int] = mapped_column(ForeignKey("albums.id", ondelete="CASCADE"))
     full_url: Mapped[str] = mapped_column(unique=True)
     thumb_url: Mapped[str | None] = mapped_column(unique=True)
 

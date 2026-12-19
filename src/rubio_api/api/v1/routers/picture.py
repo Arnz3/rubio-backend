@@ -12,17 +12,17 @@ sessionDep = Annotated[Session, Depends(get_session)]
 
 
 @router.get("/", response_model=list[PictureRead])
-async def get_all_pictures(session: sessionDep):
+def get_all_pictures(session: sessionDep):
     return picture_service.list_pictures(session)
 
 
-@router.post("/", response_model=PictureRead)
-async def create_picture(session: sessionDep, payload: PictureCreate):
+@router.post("/", response_model=PictureRead, status_code=status.HTTP_201_CREATED)
+def create_picture(session: sessionDep, payload: PictureCreate):
     return picture_service.create_picture(session, payload)
 
 
 @router.get("/{pic_id}", response_model=PictureRead)
-async def get_pic_by_id(session: sessionDep, pic_id: int):
+def get_pic_by_id(session: sessionDep, pic_id: int):
     pic = picture_service.get_pic_by_id(session, pic_id)
     if pic is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Picture with this id not found")
@@ -30,7 +30,7 @@ async def get_pic_by_id(session: sessionDep, pic_id: int):
 
 
 @router.put("/{pic_id}", response_model=PictureRead)
-async def update_pic(session: sessionDep, payload: PictureUpdate, pic_id: int):
+def update_pic(session: sessionDep, payload: PictureUpdate, pic_id: int):
     pic = picture_service.get_pic_by_id(session, pic_id)
     if pic is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Picture with this id not found")
@@ -38,7 +38,7 @@ async def update_pic(session: sessionDep, payload: PictureUpdate, pic_id: int):
 
 
 @router.delete("/{pic_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_pic(session: sessionDep, pic_id: int):
+def delete_pic(session: sessionDep, pic_id: int):
     pic = picture_service.get_pic_by_id(session, pic_id)
     if pic is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Picture with this id not found")

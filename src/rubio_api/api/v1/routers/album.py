@@ -12,22 +12,25 @@ sessionDep = Annotated[Session, Depends(get_session)]
 
 
 @router.get("/", response_model=list[AlbumRead])
-async def get_albums(session: sessionDep):
+def get_albums(session: sessionDep):
     return album_service.list_albums(session)
 
 
-@router.post("/", response_model=AlbumRead)
-async def create_album(session: sessionDep, payload: AlbumCreate):
+@router.post("/", response_model=AlbumRead, status_code=status.HTTP_201_CREATED)
+def create_album(session: sessionDep, payload: AlbumCreate):
     return album_service.create_album(session, payload)
 
 
 @router.get("/{album_id}", response_model=AlbumRead)
-async def get_single_album(session: sessionDep, album_id: int):
-    return album_service.get_album_by_id(session, album_id)
+def get_single_album(session: sessionDep, album_id: int):
+    album = album_service.get_album_by_id(session, album_id)
+    if album is None:
+        raise HTTPException(status_code=404, detail="Could not find album with this id")
+    return album
 
 
 @router.put("/{album_id}", response_model=AlbumRead)
-async def update_album(session: sessionDep, album_id: int, payload: AlbumUpdate):
+def update_album(session: sessionDep, album_id: int, payload: AlbumUpdate):
     album = album_service.get_album_by_id(session, album_id)
     if album is None:
         raise HTTPException(status_code=404, detail="Could not find album with this id")
@@ -35,7 +38,7 @@ async def update_album(session: sessionDep, album_id: int, payload: AlbumUpdate)
 
 
 @router.delete("/{album_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_album(session: sessionDep, album_id: int):
+def delete_album(session: sessionDep, album_id: int):
     album = album_service.get_album_by_id(session, album_id)
     if album is None:
         raise HTTPException(status_code=404, detail="Could not find album with this id")

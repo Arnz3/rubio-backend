@@ -12,12 +12,12 @@ sessionDep = Annotated[Session, Depends(get_session)]
 
 
 @router.get("/", response_model=list[OrganizationRead])
-async def get_organizations(session: sessionDep):
+def get_organizations(session: sessionDep):
     return org_service.list_organizations(session)
 
 
 @router.get("/{org_id}", response_model=OrganizationRead)
-async def get_org_by_id(org_id: int, session: sessionDep):
+def get_org_by_id(org_id: int, session: sessionDep):
     org = org_service.get_organization_by_id(session, org_id)
     if org is None:
         raise HTTPException(status_code=404, detail="Organization not found")
@@ -25,7 +25,7 @@ async def get_org_by_id(org_id: int, session: sessionDep):
 
 
 @router.post("/", response_model=OrganizationRead, status_code=status.HTTP_201_CREATED)
-async def create_organization(payload: OrganizationCreate, session: sessionDep):
+def create_organization(payload: OrganizationCreate, session: sessionDep):
     if org_service.get_organization_by_email(session, payload.contact_email):
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT, detail="Organization with this contact_email already exists"
@@ -34,9 +34,7 @@ async def create_organization(payload: OrganizationCreate, session: sessionDep):
 
 
 @router.put("/{org_id}", response_model=OrganizationRead)
-async def update_organization(
-    org_id: int, payload: OrganizationUpdate, session: sessionDep
-) -> OrganizationRead:
+def update_organization(org_id: int, payload: OrganizationUpdate, session: sessionDep) -> OrganizationRead:
     org = org_service.get_organization_by_id(session, org_id)
     if org is None:
         raise HTTPException(status_code=404, detail="Organization not found")
@@ -44,7 +42,7 @@ async def update_organization(
 
 
 @router.delete("/{org_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_organization(org_id: int, session: sessionDep):
+def delete_organization(org_id: int, session: sessionDep):
     org = org_service.get_organization_by_id(session, org_id)
     if org is None:
         raise HTTPException(status_code=404, detail="Organization not found")

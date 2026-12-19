@@ -40,6 +40,6 @@ def update_user(session: Session, payload: UserUpdate, user: User) -> User:
     return user
 
 
-def delte_user(session: Session, user: User) -> None:
+def delete_user(session: Session, user: User) -> None:
     session.delete(user)
     session.commit()
