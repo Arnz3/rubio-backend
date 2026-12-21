@@ -30,6 +30,7 @@ build-backend = "uv_build"
 [dependency-groups]
 dev = [
     "httpx>=0.28.1",
+    "pre-commit>=4.7.0",
     "pytest>=9.1.1",
     "pytest-asyncio>=1.4.0",
     "pyyaml>=6.0",
@@ -47,7 +48,11 @@ rubio-face-engine = { workspace = true }
 [tool.pytest.ini_options]
 testpaths = ["tests", "face-engine/tests", "worker/tests"]
 addopts = "--import-mode=importlib"
-markers = ["model: test heeft het echte face-model nodig (wordt gedownload bij eerste run)"]
+markers = [
+    "model: test heeft het echte face-model nodig (wordt gedownload bij eerste run)",
+    "must: eval-case met prioriteit must (evals/cases.yaml)",
+    "should: eval-case met prioriteit should (evals/cases.yaml)",
+]
 
 [tool.ruff]
 line-length = 110
@@ -56,3 +61,7 @@ extend-exclude = ["alembic/versions"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.ruff.lint.isort]
+# de map alembic/ in de root mag niet als first-party gezien worden
+known-third-party = ["alembic"]
